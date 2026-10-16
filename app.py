@@ -43,6 +43,12 @@ def reset_cloud_consent():
     st.session_state['course_cloud_consent'] = False
 
 
+def reset_question_results():
+    reset_cloud_consent()
+    st.session_state.pop('retrieval', None)
+    st.session_state.pop('generated', None)
+
+
 with st.sidebar:
     st.title('课程学习工作台')
     section = st.radio('打开页面', ['学习工作台', '项目进度'], key='page')
@@ -101,9 +107,11 @@ steps = st.columns(4)
 for column, text in zip(steps, ['选定资料', '查找原文', '生成解释', '核对引用']):
     column.markdown(f'<div class="study-step">{text}</div>', unsafe_allow_html=True)
 
-with st.form('question_form'):
-    question = st.text_area('你想弄懂什么？', value='二手数据有什么优点和限制？', max_chars=2000, key='question', height=95)
-    search_clicked = st.form_submit_button('查找原文', type='primary', on_click=reset_cloud_consent)
+with st.container(border=True):
+    question = st.text_area('你想弄懂什么？', value='二手数据有什么优点和限制？', max_chars=2000,
+        key='question', height=95, on_change=reset_question_results)
+    st.caption('修改问题后，请点击“查找原文”重新检索，再生成解释。同一主题可能重复引用同一页。')
+    search_clicked = st.button('查找原文', key='search_evidence', type='primary', on_click=reset_cloud_consent)
 
 if search_clicked:
     st.session_state.pop('generated', None)
@@ -166,6 +174,7 @@ with right:
         st.warning('没有找到匹配片段。可以换一种说法；这不能证明整份资料没有答案。')
     else:
         st.caption('资料来源：' + ('真实课程讲义' if retrieval['source'] == 'course' else '原创测试样例'))
+        st.caption('这些片段对应的问题：' + retrieval['question'])
         for index, hit in enumerate(retrieval['hits'], 1):
             label = 'PDF 页序号' if retrieval['source'] == 'course' else '示例段落'
             with st.expander(f"S{index} / {hit['source_file']} / {label} {hit['pdf_page']}", expanded=index == 1):

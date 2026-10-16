@@ -73,6 +73,28 @@ class StudyAppTests(unittest.TestCase):
         self.assertEqual(len(app.exception), 0)
         self.assertTrue(any('幻觉' in element.value for element in app.info))
 
+    def test_changing_question_clears_old_results_and_searches_new_question(self):
+        other_hits = [{**self.hits[0], 'source_file': 'different_topic.txt', 'pdf_page': 2}]
+        with patch('course_assistant.app_service.StudyService.retrieve', side_effect=[self.hits, other_hits]) as retrieve:
+            with patch('course_assistant.app_service.StudyService.generate') as generate:
+                app = self.app()
+                app.button(key='search_evidence').click().run()
+                app.checkbox(key='course_cloud_consent').check().run()
+                app.session_state['generated'] = {'old_answer': True}
+                app.text_area(key='question').set_value('创业者有哪些特征？').run()
+                self.assertEqual(len(app.exception), 0)
+                self.assertNotIn('retrieval', app.session_state)
+                self.assertNotIn('generated', app.session_state)
+                self.assertFalse(app.checkbox(key='course_cloud_consent').value)
+                self.assertFalse(any('test_original.txt' in item.label for item in app.expander))
+                self.assertEqual(retrieve.call_count, 1)
+                app.button(key='search_evidence').click().run()
+                self.assertEqual(len(app.exception), 0)
+                self.assertEqual(app.session_state['retrieval']['question'], '创业者有哪些特征？')
+                self.assertEqual(app.session_state['retrieval']['hits'][0]['source_file'], 'different_topic.txt')
+                self.assertEqual(retrieve.call_args.args[0], '创业者有哪些特征？')
+                generate.assert_not_called()
+
 
 if __name__ == '__main__':
     unittest.main()
