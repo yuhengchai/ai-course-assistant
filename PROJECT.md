@@ -22,7 +22,7 @@
 - 仓库首次创建必须为 private，用户检查后自行决定是否公开。
 - 未获用户后续明确指令，不切换 public。
 - 课程讲义、提取正文、索引和本地答案标注不上传，即使仓库为 private 也不自动包含。
-- 私人远端已创建：https://github.com/yy1122-git/ai-course-assistant 。代码按排除私人数据后的文件清单交付；不自动公开。
+- 私人远端已创建：https://github.com/yuhengchai/ai-course-assistant 。代码按排除私人数据后的文件清单交付；不自动公开。
 
 ## 第一版范围
 - 单用户、本地运行，只覆盖一门课程。
