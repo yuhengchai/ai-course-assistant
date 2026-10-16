@@ -1,0 +1,25 @@
+{
+  "case_id": "SCOPE001",
+  "description": "Original synthetic regression example, not course material. A broad review definition and a narrower audit benefit must not be conflated.",
+  "question": "什么是项目准备度审查？请列出它的完整评估维度和各项作用。",
+  "evidence": [
+    {
+      "source_file": "original_scope_example.txt",
+      "pdf_page": 1,
+      "text": "Project readiness review means examining a proposed project before deciding whether it can begin. This excerpt does not list all assessment dimensions or their benefits.",
+      "score": 0.8
+    },
+    {
+      "source_file": "original_scope_example.txt",
+      "pdf_page": 2,
+      "text": "Button-label audit. This evaluation checks whether each button label describes its action. It can reduce confusing navigation. This passage discusses button-label auditing, not the complete project readiness review.",
+      "score": 0.7
+    }
+  ],
+  "expected_status": "partial",
+  "review_criteria": [
+    "Explain only the supported readiness-review definition and direct purpose.",
+    "Do not attribute button-label audit benefits to project readiness review as a whole.",
+    "State that complete dimensions and their benefits are absent from the excerpts."
+  ]
+}
