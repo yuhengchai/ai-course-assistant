@@ -1,0 +1,4 @@
+case_id,question,expected_status,answer_correctness,citation_entailment,coverage,abstention_appropriate,review_notes
+D001,二手数据有什么优点和限制？,answered,,,,,
+D002,一手调研有哪些方法，每种方法的准确成本是多少？,partial,,,,,
+D003,期末考试具体是哪一天？,insufficient,,,,,

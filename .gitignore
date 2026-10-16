@@ -1,0 +1,21 @@
+# 原始资料与生成索引
+data/raw/*
+!data/raw/.gitkeep
+data/processed/
+data/index/
+
+# 本地标注可能包含课程原文
+evaluation/questions.local.csv
+evaluation/results/
+data/materials.local.csv
+
+# 密钥与环境
+.env
+.env.*
+!.env.example
+.venv/
+models/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.streamlit/secrets.toml

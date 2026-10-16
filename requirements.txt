@@ -1,0 +1,2 @@
+# Version verified in the available local runtime; not a latest-version claim.
+pypdf==6.10.0
