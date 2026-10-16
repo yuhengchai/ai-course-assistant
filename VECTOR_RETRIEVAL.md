@@ -24,7 +24,7 @@ CPU 推理由 ONNX Runtime 实现，tokenizers 负责分词；复用官方导出
 运行库原始资料：[ONNX Runtime Python API](https://onnxruntime.ai/docs/api/python/api_summary.html)、[Tokenizers API](https://huggingface.co/docs/tokenizers/api/tokenizer)。
 
 ## 开发集比较
-沿用相同 15 道开发题、相同资料、125 个相同片段、top-k=5 和既有页级标注，没有依据此次结果调参。5 道 test 题仍未运行。脚本 scripts/compare_retrieval.py 会核对问题哈希、分组、k、资料哈希及分段参数，拒绝不一致的报告。
+沿用相同 15 道开发题、相同资料、125 个相同片段、top-k=5 和既有页级标注，没有依据此次结果调参。本阶段当时未运行 test；后续配置冻结后已运行，详见 EVALUATION_REPORT.md。脚本 scripts/compare_retrieval.py 会核对问题哈希、分组、k、资料哈希及分段参数，拒绝不一致的报告。
 
 | 指标 | 关键词 | 向量 |
 |---|---:|---:|

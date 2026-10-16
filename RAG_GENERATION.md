@@ -35,7 +35,7 @@
 - dry-run 生成确切请求预览，不调用网络。
 - 3 个手写回答样本的格式与引用检查通过，清楚标记 offline_authored_fixtures_not_gemini_outputs；不是模型生成或拒答表现。
 - HTTP 层使用模拟响应测试，覆盖请求头、JSON schema、完成状态、截断及额度错误。没有把 mock 测试当成线上验证。
-- 预留 5 道真实课程 test 题继续未运行。
+- 此后已完成预留 5 道真实课程题的本地检索评估；不是生成评估，见 EVALUATION_REPORT.md。
 
 ## 本机预览与离线检查
 在项目根目录的 PowerShell 运行：
