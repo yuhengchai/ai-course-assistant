@@ -13,7 +13,7 @@
 - 已加入本地 multilingual-e5-small ONNX 多语言向量检索，复用同一批 125 个片段；16 项功能测试通过。
 - 相同开发题上的向量 Page Recall@5 为 0.9615，12/13 道可回答题找全标注页；标注仍待人工复核，5 道预留测试题未运行。详见 VECTOR_RETRIEVAL.md。
 - 已实现 Gemini 生成接口、双语系统规则、结构化答案、引用编号与原文溯源检查，并准备独立原创示例及人工评估流程。
-- 当前 48 项自动测试通过，包含界面交互测试。支持 Gemini / Codex 生成入口；Codex 已真实完成原创示例 partial 与 insufficient 场景。见 MODEL_PROVIDERS.md。
+- 当前 51 项自动测试通过，包含界面交互测试。支持 Gemini / Codex 生成入口；Codex 已真实完成原创示例 partial 与 insufficient 场景。见 MODEL_PROVIDERS.md。
 - 本地 Streamlit 工作台及进度页已完成；真实课程 UI 检索核对到 Chapter 2b PDF 第 12 页，零云端调用。页面和健康接口 HTTP 200，待用户视觉复核。剩余事项见 PROJECT_STATUS.md。
 - Gemini 仍保留；此前遇到每日 20 次限额。模型/供应商不自动切换，未完成系统性生成质量或模型优劣对比。
 - 当前引用检查不验证结论是否被引文语义支持；资料无答案时检索仍可能返回不相关候选。
