@@ -151,4 +151,6 @@ evaluation/results/       # 逐题评估结果，仅本地
 
 ## 真实课程回答复核
 
-运行 `.\.venv\Scripts\python.exe scripts\prepare_course_review.py` 整理已有界面记录，不调用云端模型。输出本地报告和人工评分表；每次独立保存，不覆盖已有评分。当前 4 条课程记录、8 条结论均通过引用文本检查，人工正确性尚未评分。方法和限制见 QUALITY_REVIEW.md。
+运行 `.\.venv\Scripts\python.exe scripts\prepare_course_review.py` 整理已有界面记录，不调用云端模型。输出本地报告和人工评分表；每次独立保存，不覆盖已有评分。当前 6 条课程记录、10 条结论均通过引用文本检查，覆盖三类响应；用户确认首条记录两项结论正确，其余待复核。方法和限制见 QUALITY_REVIEW.md。
+
+演示步骤、架构解释和中英文简历草案见 DEMO_GUIDE.md；内容按当前实测范围编写，不包含未验证的回答准确率。
