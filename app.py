@@ -126,7 +126,7 @@ if search_clicked:
 retrieval = st.session_state.get('retrieval')
 left, right = st.columns([1, 1.05], gap='large')
 with left:
-    st.subheader('模型解释')
+    st.subheader('基于原文解释')
     if not retrieval:
         st.info('先点击“查找原文”。这一步不会调用生成模型。')
     else:
