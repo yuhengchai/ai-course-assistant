@@ -1,6 +1,6 @@
 # AI 课程学习助手
 
-代码仓库：https://github.com/yuhengchai/ai-course-assistant （私人，由用户检查后决定是否公开）。
+代码仓库：https://github.com/yuhengchai/ai-course-assistant （私人）。
 
 ## 启动本地界面（当前电脑已准备好）
 
