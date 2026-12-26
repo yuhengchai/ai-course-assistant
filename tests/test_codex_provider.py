@@ -46,6 +46,7 @@ class CodexProviderTests(unittest.TestCase):
                                       'GEMINI_API_KEY': 'not-real'}):
             with patch('subprocess.run', side_effect=fake_run):
                 answer, metadata = codex_generate(self.payload, executable='codex.exe', run_root=self.temp.name)
+        self.assertEqual(list(Path(self.temp.name).iterdir()), [])
         self.assertEqual(answer['status'], 'insufficient')
         self.assertEqual(metadata['provider'], 'codex_cli')
         self.assertEqual(metadata['usage']['output_tokens'], 20)
@@ -70,6 +71,25 @@ class CodexProviderTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, 'timed out'):
                 codex_generate(self.payload, executable='codex.exe', run_root=self.temp.name)
         self.assertEqual(run.call_count, 1)
+
+    def test_generation_timeout_cleans_only_its_own_directory(self):
+        root = Path(self.temp.name)
+        previous = root / 'previous'
+        previous.mkdir()
+        auth = SimpleNamespace(returncode=0, stdout='Logged in using ChatGPT', stderr='')
+        with patch('subprocess.run', side_effect=[auth, subprocess.TimeoutExpired('codex', 1)]):
+            with self.assertRaisesRegex(ValueError, 'timed out'):
+                codex_generate(self.payload, executable='codex.exe', run_root=root)
+        self.assertEqual(list(root.iterdir()), [previous])
+
+    def test_cli_exit_keeps_private_output_hidden(self):
+        auth = SimpleNamespace(returncode=0, stdout='Logged in using ChatGPT', stderr='')
+        failed = SimpleNamespace(returncode=2, stdout='private', stderr='private')
+        with patch('subprocess.run', side_effect=[auth, failed]):
+            with self.assertRaisesRegex(ValueError, 'exit 2') as caught:
+                codex_generate(self.payload, executable='codex.exe', run_root=self.temp.name)
+        self.assertNotIn('private', str(caught.exception))
+        self.assertEqual(list(Path(self.temp.name).iterdir()), [])
 
     def test_incomplete_turn_does_not_count_as_success(self):
         auth = SimpleNamespace(returncode=0, stdout='', stderr='Logged in using ChatGPT')

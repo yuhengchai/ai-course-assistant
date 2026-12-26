@@ -2,7 +2,6 @@
 from datetime import datetime, timezone
 import json
 from pathlib import Path
-import threading
 import uuid
 
 from .demo import demo_paths
@@ -37,6 +36,7 @@ class StudyService:
                 return index.search(question, top_k)
 
     def generate(self, question, hits, source, provider, model=None, allow_course_upload=False, api_key=None, english=False):
+        model = (model or '').strip() or None
         if provider == 'codex':
             from .codex_provider import codex_generate
             generator = lambda payload: codex_generate(payload, model=model)
@@ -51,11 +51,21 @@ class StudyService:
             allow_course_upload=allow_course_upload, generate=generator)
         result['selected_provider'] = provider
         result['selected_model'] = model or ('codex_default' if provider == 'codex' else DEFAULT_MODEL)
-        self.save_local(result)
+        # A local write failure must not discard an already validated answer.
+        try:
+            self.save_local(result)
+        except OSError:
+            result['local_save_failed'] = True
         return result
 
     def save_local(self, record):
         folder = self.project / 'evaluation/results/ui'
         folder.mkdir(parents=True, exist_ok=True)
         name = datetime.now(timezone.utc).strftime('%Y%m%dT%H%M%S') + '_' + uuid.uuid4().hex[:8] + '.json'
-        (folder / name).write_text(json.dumps(record, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
+        destination = folder / name
+        partial = destination.with_suffix('.part')
+        try:
+            partial.write_text(json.dumps(record, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
+            partial.replace(destination)
+        finally:
+            partial.unlink(missing_ok=True)

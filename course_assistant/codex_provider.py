@@ -6,7 +6,7 @@ from pathlib import Path
 import re
 import shutil
 import subprocess
-import uuid
+import tempfile
 
 from .rag import SCHEMA
 
@@ -66,8 +66,12 @@ def codex_generate(payload, model=None, executable=None, run_root=None, timeout=
     project = Path(__file__).resolve().parents[1]
     root = Path(run_root) if run_root is not None else project / 'evaluation/results/rag/codex_runs'
     root.mkdir(parents=True, exist_ok=True)
-    run_dir = root / uuid.uuid4().hex
-    run_dir.mkdir()
+    # Only clean up the new directory owned by this invocation.
+    with tempfile.TemporaryDirectory(dir=root, ignore_cleanup_errors=True) as directory:
+        return _run_codex(payload, cli, model, Path(directory), timeout)
+
+
+def _run_codex(payload, cli, model, run_dir, timeout):
     schema_path, answer_path = run_dir / 'schema.json', run_dir / 'answer.json'
     schema_path.write_text(json.dumps(strict_output_schema()), encoding='utf-8')
     rules = payload['systemInstruction']['parts'][0]['text']
@@ -109,15 +113,23 @@ def codex_generate(payload, model=None, executable=None, run_root=None, timeout=
             continue
         if isinstance(event, dict) and event.get('type') == 'turn.completed':
             turn_completed = True
-            usage = {name: value for name, value in event.get('usage', {}).items()
+            counts = event.get('usage')
+            if not isinstance(counts, dict):
+                continue
+            usage = {name: value for name, value in counts.items()
                      if name in ('input_tokens', 'cached_input_tokens', 'output_tokens')
-                     and isinstance(value, int)}
-    if completed.returncode != 0 or not turn_completed or not answer_path.is_file():
+                     and type(value) is int and value >= 0}
+    if completed.returncode != 0:
         raise ValueError(f'Codex CLI did not complete (exit {completed.returncode}). '
-                         'Check codex login status, account limits, and model availability; no automatic retry was made.')
+                         'Check account limits, network and model availability. No automatic retry was made.')
+    if not turn_completed:
+        raise ValueError(f'Codex CLI did not complete (exit {completed.returncode}). '
+                         'No turn.completed event was received. Check CLI compatibility.')
+    if not answer_path.is_file():
+        raise ValueError('Codex completed without an answer file. Check CLI compatibility and disk space.')
     try:
         answer = json.loads(answer_path.read_text(encoding='utf-8'))
-    except (OSError, json.JSONDecodeError):
+    except (OSError, UnicodeDecodeError, json.JSONDecodeError):
         raise ValueError('Codex did not produce a complete JSON answer.') from None
     return answer, {'provider': 'codex_cli', 'model': model or 'codex_default',
                     'model_identity_note': 'Requested model or CLI default; not an independently verified server model version.',

@@ -36,6 +36,8 @@ python -m venv .venv
 3. Enter `二手数据有什么优点和限制？` (“What are the benefits and limitations of secondary data?”) and select **Find evidence**. Look for `handbook.txt`, paragraph 1.
 4. Optionally select **Generate from evidence**. This sends the question and retrieved passages to the selected cloud provider. Use a signed-in Codex CLI or a Gemini API key. [Provider setup and usage](docs/MODEL_PROVIDERS.md) explains the two options. Provider quotas or charges may apply. Gemini defaults to `gemini-3.8-flash`. To override it, enter an available model under **Model (optional) → Model ID** or pass `--model` to the CLI.
 
+**Local records.** The app saves the question, retrieved passages and answer as plain JSON in `evaluation/results/ui/` for review. Git ignores this folder. If autosave fails, download the answer record before changing the question. The Codex adapter cleans up its temporary files after each run when the operating system allows it.
+
 Press **Ctrl+C** to stop the app. To restart, run only the last command. If the port is busy, use `.\scripts\Start-StudyApp.ps1 -Port 8502` and open port 8502 instead.
 
 If PowerShell blocks the launcher, run Streamlit directly from the same virtual environment. The server stays on this computer.

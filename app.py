@@ -179,6 +179,8 @@ with left:
     else:
         st.caption(t('本次问题：', 'Question · ') + retrieval['question'])
         can_generate = bool(retrieval['hits']) and (source == 'demo' or allow_upload)
+        st.caption(t('生成后会在本机 evaluation/results/ui/ 自动保存问题、回答和原文片段。',
+                     'The app automatically saves questions, answers and excerpts locally in evaluation/results/ui/.'))
         generate_clicked = st.button(t('根据这些原文生成解释', 'Generate from evidence'), key='generate_answer', type='primary', disabled=not can_generate)
         if source == 'course' and not allow_upload:
             st.caption(t('课程模式默认只检索。需要解释时，在侧栏确认本次片段可发送到云端。', 'Approve sharing these excerpts in the sidebar to enable generation.'))
@@ -197,6 +199,9 @@ with left:
                 st.caption(t('本次未得到可核对的新答案。不会自动重试或切换模型。', 'No new answer. Check your settings before retrying.'))
         result = st.session_state.get('generated')
         if result:
+            if result.get('local_save_failed'):
+                st.warning(t('回答已生成，但自动保存失败。请在离开前下载本次核对记录，无需重新生成。',
+                             'Answer ready, but local autosave failed. Download the record before leaving. No need to regenerate.'))
             if english != st.session_state.get('answer_english', english):
                 st.caption(t('下方保留上次回答。重新生成可使用中文。', 'Previous answer shown. Generate again for English.'))
             answer = result['answer']

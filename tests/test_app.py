@@ -1,11 +1,36 @@
 import importlib.util
+import tempfile
 from pathlib import Path
 from unittest.mock import patch
 import unittest
 
+from course_assistant.app_service import StudyService
+
 HAS_STREAMLIT = importlib.util.find_spec('streamlit') is not None
 if HAS_STREAMLIT:
     from streamlit.testing.v1 import AppTest
+
+
+class StudyServiceTests(unittest.TestCase):
+    def test_blank_model_uses_same_default_for_request_and_record(self):
+        from course_assistant.rag import DEFAULT_MODEL
+        service = StudyService(Path(__file__).resolve().parents[1], None)
+        hit = dict(source_file='demo.txt', pdf_page=1, score=1, text='Synthetic source.')
+        raw = dict(status='insufficient', statements=[], limitations='Missing schedule.')
+        with patch('course_assistant.app_service.gemini_generate', return_value=(raw, {})) as generate, \
+             patch.object(service, 'save_local') as save:
+            result = service.generate('When?', [hit], 'demo', 'gemini', model='   ')
+        self.assertEqual(generate.call_args.kwargs['model'], DEFAULT_MODEL)
+        self.assertEqual(result['selected_model'], DEFAULT_MODEL)
+        save.assert_called_once()
+
+    def test_failed_save_leaves_no_partial_record(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            service = StudyService(Path(tmp), None)
+            with patch.object(Path, 'replace', side_effect=OSError('disk full')):
+                with self.assertRaises(OSError):
+                    service.save_local({'question': 'Synthetic question'})
+            self.assertEqual(list((Path(tmp) / 'evaluation/results/ui').iterdir()), [])
 
 
 @unittest.skipUnless(HAS_STREAMLIT, 'Optional UI dependencies are not installed')
@@ -66,6 +91,22 @@ class StudyAppTests(unittest.TestCase):
                 generate.assert_called_once()
                 self.assertTrue(any('用于界面测试的结论' in element.value for element in app.markdown))
                 self.assertTrue(any(self.hits[0]['text'] in element.value for element in app.text))
+
+    def test_autosave_error_keeps_answer_and_download_without_retry(self):
+        raw = {'status': 'insufficient', 'statements': [], 'limitations': 'Missing schedule.'}
+        with patch('course_assistant.app_service.StudyService.retrieve', return_value=self.hits), \
+             patch('course_assistant.codex_provider.codex_generate', return_value=(raw, {})) as gen, \
+             patch('course_assistant.app_service.StudyService.save_local', side_effect=PermissionError('private path')):
+            app = self.app()
+            app.radio(key='source').set_value('原创样例（功能测试）').run()
+            app.button(key='search_evidence').click().run()
+            app.button(key='generate_answer').click().run()
+            self.assertFalse(app.exception)
+            self.assertFalse(app.error)
+            self.assertTrue(any('自动保存失败' in w.value for w in app.warning))
+            self.assertTrue(any('Missing schedule.' in w.value for w in app.warning))
+            self.assertTrue(app.get('download_button'))
+            gen.assert_called_once()
 
     def test_progress_page_distinguishes_verified_and_pending_work(self):
         app = self.app()
