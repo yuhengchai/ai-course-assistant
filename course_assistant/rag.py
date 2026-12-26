@@ -144,7 +144,7 @@ def gemini_generate(payload, api_key=None, model=DEFAULT_MODEL):
     except urllib.error.HTTPError as exc:
         messages = {400: 'Request rejected; check the current model/schema support.',
                     401: 'API authentication failed.', 403: 'API permission or regional access denied.',
-                    404: 'Model is unavailable for this account.',
+                    404: 'Model unavailable. Choose an accessible Gemini model using Model ID or --model.',
                     429: 'Quota/rate limit reached. No automatic retry was made.'}
         diagnostic = safe_api_error(exc, key)
         # Raw messages/metadata may echo keys or context, so never print them.
@@ -159,10 +159,19 @@ def gemini_generate(payload, api_key=None, model=DEFAULT_MODEL):
     if not isinstance(envelope, dict):
         raise ValueError('Gemini response envelope is not a JSON object.')
     candidates = envelope.get('candidates', [])
-    if not candidates or candidates[0].get('finishReason') != 'STOP':
+    if not isinstance(candidates, list) or not candidates or not isinstance(candidates[0], dict):
+        raise ValueError('Gemini did not return a complete answer.')
+    if candidates[0].get('finishReason') == 'MAX_TOKENS':
+        raise ValueError('Gemini reached the token limit before returning a complete answer. '
+                         'Try a narrower question or fewer passages. No automatic retry was made.')
+    if candidates[0].get('finishReason') != 'STOP':
         raise ValueError('Gemini did not finish a complete answer (blocked, truncated, or missing).')
-    text = ''.join(part.get('text', '') for part in candidates[0].get('content', {}).get('parts', [])
-                   if not part.get('thought', False))
+    content = candidates[0].get('content')
+    parts = content.get('parts') if isinstance(content, dict) else None
+    if not isinstance(parts, list) or any(not isinstance(part, dict) or
+                                         not isinstance(part.get('text', ''), str) for part in parts):
+        raise ValueError('Gemini returned malformed answer content.')
+    text = ''.join(part.get('text', '') for part in parts if not part.get('thought', False))
     try:
         answer = json.loads(text)
     except (json.JSONDecodeError, TypeError):

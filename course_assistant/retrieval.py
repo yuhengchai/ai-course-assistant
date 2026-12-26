@@ -11,7 +11,7 @@ import tempfile
 STOP_WORDS = frozenset('''a an the and or of to in on at for from with by as is are was were
 be been being do does did how what which who why when where can could would should
 this that these those it its my me i you your we our they their according course
-slides supplied provided explain describe list name mean means'''.split())
+slides supplied provided explain describe list name'''.split())
 
 
 def chunk_spans(text: str, size: int = 180, overlap: int = 30):
@@ -88,10 +88,17 @@ def query_terms(query: str) -> list[str]:
         raise ValueError('Question is empty. Enter an English question.')
     if len(query) > 2000:
         raise ValueError('Question is too long (maximum 2000 characters).')
+    # In a definition question 'mean by' and final 'mean' use a verb. Keep the noun in
+    # 'mean and median', 'k-means', and even 'What does mean mean?'.
+    if re.match(r'^\s*what\s+(?:does|do)\s+', query, re.IGNORECASE):
+        if re.search(r'\bmean\s+by\b', query, re.IGNORECASE):
+            query = re.sub(r'\bmean\s+by\b', ' ', query, count=1, flags=re.IGNORECASE)
+        else:
+            query = re.sub(r'\s+mean\s*[?.!？]*\s*$', '', query, flags=re.IGNORECASE)
     terms = list(dict.fromkeys(word.lower() for word in re.findall(r'[A-Za-z0-9]+', query)
-                               if word.lower() not in STOP_WORDS and len(word) > 1))
-    if not terms or not any(re.search('[a-z]', term) for term in terms):
-        raise ValueError('This keyword baseline needs English search terms; Chinese retrieval comes later.')
+                               if word.lower() not in STOP_WORDS))
+    if not terms:
+        raise ValueError('Enter an English keyword or a number. For Chinese questions, select vector search.')
     return terms
 
 
@@ -117,8 +124,11 @@ class SearchIndex:
     def __enter__(self):
         return self
 
-    def __exit__(self, *_):
+    def close(self):
         self.connection.close()
+
+    def __exit__(self, *_):
+        self.close()
 
     def search(self, question: str, top_k: int = 5) -> list[dict]:
         if not 1 <= top_k <= 20:

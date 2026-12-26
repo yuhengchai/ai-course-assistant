@@ -5,7 +5,7 @@ import tempfile
 import unittest
 
 from course_assistant.evaluation import evaluate
-from course_assistant.retrieval import SearchIndex, build_index, chunk_spans
+from course_assistant.retrieval import SearchIndex, build_index, chunk_spans, query_terms
 
 
 class RetrievalTests(unittest.TestCase):
@@ -96,6 +96,23 @@ class RetrievalTests(unittest.TestCase):
         self.assertEqual(report['macro_page_recall_at_k'], 0.5)
         self.assertEqual(report['unanswerable_count'], 1)
         self.assertEqual(report['unanswerable_with_candidates_count'], 0)
+
+    def test_technical_terms_and_definition_questions(self):
+        self.assertEqual(query_terms('mean and median'), ['mean', 'median'])
+        self.assertEqual(query_terms('k-means'), ['k', 'means'])
+        self.assertEqual(query_terms('What does mean mean?'), ['mean'])
+        self.assertEqual(query_terms('What does the author mean by variance?'), ['author', 'variance'])
+        self.assertEqual(query_terms('What does variance mean?'), ['variance'])
+        with self.assertRaisesRegex(ValueError, 'vector search'):
+            query_terms('中文')
+
+    def test_search_single_letters_and_numbers(self):
+        page = dict(self.records[0], text='Use R to calculate the mean in 2026. ' * 4)
+        self.pages.write_text(json.dumps(page), encoding='utf-8')
+        build_index(self.pages, self.index)
+        with SearchIndex(self.index) as index:
+            for query in ('mean', 'R', '2026'):
+                self.assertEqual(index.search(query)[0]['pdf_page'], page['pdf_page'])
 
 
 if __name__ == '__main__':

@@ -6,7 +6,7 @@ import threading
 import uuid
 
 from .demo import demo_paths
-from .rag import answer_question, gemini_generate
+from .rag import DEFAULT_MODEL, answer_question, gemini_generate
 from .retrieval import SearchIndex
 
 
@@ -41,7 +41,7 @@ class StudyService:
             from .codex_provider import codex_generate
             generator = lambda payload: codex_generate(payload, model=model)
         elif provider == 'gemini':
-            generator = lambda payload: gemini_generate(payload, api_key=api_key, model=model or 'gemini-3.8-flash')
+            generator = lambda payload: gemini_generate(payload, api_key=api_key, model=model or DEFAULT_MODEL)
         else:
             raise ValueError('Unknown generation provider.')
         prompt = (self.project / 'prompts/rag_system.md').read_text(encoding='utf-8')
@@ -50,7 +50,7 @@ class StudyService:
         result = answer_question(question, hits, prompt, source_kind=source,
             allow_course_upload=allow_course_upload, generate=generator)
         result['selected_provider'] = provider
-        result['selected_model'] = model or ('codex_default' if provider == 'codex' else 'gemini-3.8-flash')
+        result['selected_model'] = model or ('codex_default' if provider == 'codex' else DEFAULT_MODEL)
         self.save_local(result)
         return result
 

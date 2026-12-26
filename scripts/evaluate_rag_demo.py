@@ -8,7 +8,7 @@ import sys
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from course_assistant.demo import demo_paths
-from course_assistant.rag import answer_question, gemini_generate
+from course_assistant.rag import DEFAULT_MODEL, answer_question, gemini_generate
 from course_assistant.vector import E5Encoder, VectorIndex
 
 
@@ -34,7 +34,7 @@ def main():
         from course_assistant.codex_provider import codex_generate
         generator = lambda payload: codex_generate(payload, model=args.model)
     else:
-        generator = lambda payload: gemini_generate(payload, model=args.model or 'gemini-3.8-flash')
+        generator = lambda payload: gemini_generate(payload, model=args.model or DEFAULT_MODEL)
     pages, keyword, vector = demo_paths(project)
     encoder = E5Encoder(project / 'models/multilingual-e5-small')
     prompt = (project / 'prompts/rag_system.md').read_text(encoding='utf-8')

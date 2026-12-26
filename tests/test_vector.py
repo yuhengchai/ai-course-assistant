@@ -1,6 +1,9 @@
 import json
 from pathlib import Path
+import sqlite3
 import tempfile
+from types import SimpleNamespace
+from unittest.mock import Mock
 import unittest
 
 try:
@@ -10,7 +13,7 @@ except ImportError:
 
 if np is not None:
     from course_assistant.retrieval import build_index
-    from course_assistant.vector import VectorIndex, build_vector_index, mean_pool_normalize
+    from course_assistant.vector import E5Encoder, VectorIndex, build_vector_index, mean_pool_normalize
 
 
 class FakeEncoder:
@@ -90,6 +93,35 @@ class VectorTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'must not overwrite'):
             build_vector_index(self.keyword, self.pages, self.keyword, self.encoder)
         self.assertEqual(previous, self.keyword.read_bytes())
+
+    def test_encoder_counts_only_current_batch_sequence(self):
+        encoder = E5Encoder.__new__(E5Encoder)
+        encoder.tokenizer = Mock()
+        encoder.session = Mock()
+        encoder.session.run.return_value = [np.ones((1, 1, 2))]
+        token = SimpleNamespace(ids=[1], attention_mask=[1], type_ids=[0], overflowing=[1])
+        encoder.tokenizer.encode_batch.return_value = [token]
+        encoder.encode(['one', 'two'], 'query', batch_size=1)
+        self.assertEqual(encoder.truncated_inputs, 2)
+        token.overflowing = []
+        encoder.encode(['short'], 'passage')
+        self.assertEqual(encoder.truncated_inputs, 0)
+
+    def test_empty_vector_table_has_rebuild_hint(self):
+        with sqlite3.connect(self.vector) as db:
+            db.execute('DELETE FROM vectors')
+        db.close()
+        with self.assertRaisesRegex(ValueError, 'empty.*Rebuild'):
+            self.index()
+
+    def test_empty_keyword_table_preserves_vector_index(self):
+        previous = self.vector.read_bytes()
+        with sqlite3.connect(self.keyword) as db:
+            db.execute('DELETE FROM chunks')
+        db.close()
+        with self.assertRaisesRegex(ValueError, 'empty.*Rebuild'):
+            build_vector_index(self.keyword, self.pages, self.vector, self.encoder)
+        self.assertEqual(self.vector.read_bytes(), previous)
 
 
 if __name__ == '__main__':

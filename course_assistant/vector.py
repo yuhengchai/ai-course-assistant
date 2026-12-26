@@ -66,6 +66,8 @@ class E5Encoder:
             raise ValueError('Embedding kind must be query or passage.')
         if batch_size < 1:
             raise ValueError('batch_size must be positive.')
+        # Count only the current call, even when reusing the encoder for another index.
+        self.truncated_inputs = 0
         if not texts:
             return np.empty((0, 384), dtype=np.float32)
         batches = []
@@ -90,6 +92,8 @@ def build_vector_index(keyword_path: Path, pages_path: Path, destination: Path, 
         chunks = [dict(row) for row in keyword.connection.execute(
             'SELECT chunk_id, source_file, pdf_page, char_start, char_end, text FROM chunks ORDER BY rowid')]
         base_metadata = keyword.metadata
+    if not chunks:
+        raise ValueError('Keyword index is empty. Rebuild it before building vectors.')
     vectors = encoder.encode([row['text'] for row in chunks], 'passage')
     if vectors.shape != (len(chunks), encoder.fingerprint['dimension']):
         raise ValueError('Embedding count or dimension does not match chunks.')
@@ -149,6 +153,11 @@ class VectorIndex:
             if encoder.fingerprint != self.metadata['encoder']:
                 raise ValueError('Encoder differs from indexed embeddings. Rebuild the vector index.')
             rows = connection.execute('SELECT * FROM vectors ORDER BY chunk_id').fetchall()
+            if not rows:
+                raise ValueError('Vector index is empty. Rebuild the vector index.')
+            dimension = encoder.fingerprint['dimension']
+            if any(not isinstance(row['embedding'], bytes) or len(row['embedding']) != 4 * dimension for row in rows):
+                raise ValueError('Invalid stored embedding dimensions.')
             self.chunks = [{key: row[key] for key in row.keys() if key != 'embedding'} for row in rows]
             self.embeddings = np.stack([np.frombuffer(row['embedding'], dtype='<f4') for row in rows])
             if self.embeddings.shape != (self.metadata['chunk_count'], encoder.fingerprint['dimension']):

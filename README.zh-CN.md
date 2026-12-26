@@ -22,9 +22,9 @@
 
 修改问题并离开输入框后，旧原文、旧解释和上云确认会清除；点击“查找原文”获取新片段，再生成解释。右侧同时标明片段对应的问题，同一主题可能检索到相同页码。
 
-课程模式默认不发送片段。每次重新提交问题或切换资料，课程上云勾选会清除；确认可发送后再勾选并点击生成。Codex 使用本机 ChatGPT 登录，Gemini Key 在侧栏隐藏输入，不写入记录。无效引用或 API 错误不会显示成新答案。
+课程模式默认不发送片段。每次重新提交问题或切换资料，课程上云勾选会清除；确认可发送后再勾选并点击生成。Codex 使用本机 ChatGPT 登录，Gemini 默认使用 `gemini-3.8-flash`，可在“具体模型（可选）”里指定账号可用的模型 ID。Gemini Key 在侧栏隐藏输入，不写入记录。无效引用或 API 错误不会显示成新答案。
 
-用途：本机个人学习演示，不发布网站。按 Ctrl+C 停止服务；端口占用可用 `-Port 8502`。缺少 Streamlit 时安装 requirements-ui.txt。当前 51 项测试、真实课程 UI 检索及页面 HTTP 检查通过；未完成浏览器视觉检查。完整进度见 [PROJECT_STATUS.md](docs/PROJECT_STATUS.md)。
+用途：本机个人学习演示，不发布网站。按 Ctrl+C 停止服务；端口占用可用 `-Port 8502`。缺少 Streamlit 时安装 requirements-ui.txt。完整进度见 [PROJECT_STATUS.md](docs/PROJECT_STATUS.md)。
 
 <a id='demo-setup'></a>
 
@@ -123,7 +123,7 @@ Gemini 额度不足时，可显式选择本机 Codex CLI。本机已确认 ChatG
 
 第二条评估向量检索，保存本地 dev_vector.json，首次 Page Recall@5 为 0.9615；第三条核对两份报告的输入版本并输出对比，发现条件不一致会报错。向量检索两道无答案题也均返回候选，不能当作可靠拒答。
 
-最后一条运行 51 项使用合成文本、模拟 HTTP、子进程和 Streamlit AppTest 的自动测试，正常结果为 OK；未安装可选向量或界面依赖时，相应测试会跳过。测试不依赖讲义、模型文件、CLI 登录或 API Key。5 道预留 test 题已在配置冻结后运行，不依据结果调参；结果见 [EVALUATION_REPORT.md](docs/EVALUATION_REPORT.md)。模拟测试不代表所有真实供应商场景已验证。
+最后一条运行使用合成文本、模拟 HTTP、子进程和 Streamlit AppTest 的自动测试，正常结果为 OK；未安装可选向量或界面依赖时，相应测试会跳过。测试不依赖讲义、模型文件、CLI 登录或 API Key。5 道预留 test 题已在配置冻结后运行，不依据结果调参；结果见 [EVALUATION_REPORT.md](docs/EVALUATION_REPORT.md)。模拟测试不代表所有真实供应商场景已验证。
 
 ## 在另一台 Windows 电脑重新建立环境
 需要 Python 3.12 或更新版本及内置 FTS5；本机已验证 Python 3.12.14。无需激活虚拟环境或修改 PowerShell 执行策略。

@@ -1,8 +1,10 @@
 # AI Course Assistant
 
+**English** · [简体中文](README.zh-CN.md)
+
 Ask a question in Chinese or English, find the relevant passages in English lecture notes, and check each generated claim against the original text. The Streamlit app runs locally. You can search without a generation account.
 
-**[Watch the demo · 1 min 51 s](docs/demo/AI_Course_Assistant_Demo_EN.mp4?raw=true)** · [English captions](docs/demo/AI_Course_Assistant_Demo_EN.srt) · [中文使用指南](README.zh-CN.md) · [Documentation](docs/README.md)
+**[Watch the demo · 1 min 51 s](docs/demo/AI_Course_Assistant_Demo_EN.mp4?raw=true)** · [English captions](docs/demo/AI_Course_Assistant_Demo_EN.srt) · [Documentation](docs/README.md)
 
 ## What happens when the notes only answer half the question?
 
@@ -19,7 +21,7 @@ The recording uses three original paragraphs. The evaluation at the end uses a s
 
 ## Run the demo on Windows
 
-Use Python 3.12 with SQLite FTS5. **Install only [requirements-ui.txt](requirements-ui.txt) for the full app.** It includes the vector and base dependencies. From the repository root in PowerShell, run the following commands. The setup downloads about 488 MB of model files, verifies their checksums, and builds two local indexes for the three sample paragraphs.
+Use Python 3.12 with SQLite FTS5. **Install only [requirements-ui.txt](requirements-ui.txt) for the full app.** It includes both [vector search dependencies](requirements-vector.txt) and [base dependencies](requirements.txt). For PDF extraction and keyword search alone, use the base file. From the repository root in PowerShell, run the following commands. The setup downloads about 488 MB of model files, verifies their checksums, and builds two local indexes for the three sample paragraphs.
 
 ```powershell
 python -m venv .venv
@@ -31,8 +33,8 @@ python -m venv .venv
 
 1. Open [the local app](http://127.0.0.1:8501) and select **English** and **Original demo notes**.
 2. Choose **Vector (Chinese & English)** and set **Passages to retrieve** to **1** to match the recording.
-3. Enter `二手数据有什么优点和限制？` and select **Find evidence**. Look for `handbook.txt`, paragraph 1.
-4. Optionally select **Generate from evidence**. This sends the question and retrieved passages to the selected cloud provider. Use a signed-in Codex CLI or a Gemini API key. [Provider setup and usage](docs/MODEL_PROVIDERS.md) explains the two options. Provider quotas or charges may apply.
+3. Enter `二手数据有什么优点和限制？` (“What are the benefits and limitations of secondary data?”) and select **Find evidence**. Look for `handbook.txt`, paragraph 1.
+4. Optionally select **Generate from evidence**. This sends the question and retrieved passages to the selected cloud provider. Use a signed-in Codex CLI or a Gemini API key. [Provider setup and usage](docs/MODEL_PROVIDERS.md) explains the two options. Provider quotas or charges may apply. Gemini defaults to `gemini-3.8-flash`. To override it, enter an available model under **Model (optional) → Model ID** or pass `--model` to the CLI.
 
 Press **Ctrl+C** to stop the app. To restart, run only the last command. If the port is busy, use `.\scripts\Start-StudyApp.ps1 -Port 8502` and open port 8502 instead.
 
@@ -74,7 +76,7 @@ All three answerable test questions were in English. On one question, vector sea
 .\.venv\Scripts\python.exe -m unittest discover -s tests -v
 ```
 
-The [test suite](tests/) uses synthetic documents and mocked provider calls. It covers retrieval, citation checks, provider errors, and Streamlit interactions. With the UI dependencies installed, expect 51 tests and `OK`. No private notes, model download, or API key are required for these tests.
+The [test suite](tests/) uses synthetic documents and mocked provider calls. It covers retrieval, citation checks, provider errors, and Streamlit interactions. With the UI dependencies installed, expect `OK` with no skipped tests. No private notes, model download, or API key are required for these tests.
 
 ## License
 

@@ -7,6 +7,7 @@ import threading
 import streamlit as st
 
 from course_assistant.overview import render_overview
+from course_assistant.rag import DEFAULT_MODEL
 from course_assistant.app_service import StudyService
 
 PROJECT = Path(__file__).resolve().parent
@@ -53,7 +54,12 @@ def local_encoder(model_directory, signature):
 def encoder_factory():
     root = PROJECT / 'models/multilingual-e5-small'
     files = [root / 'onnx/model.onnx', root / 'tokenizer.json']
-    signature = tuple((path.stat().st_size, path.stat().st_mtime_ns) for path in files)
+    try:
+        stats = [path.stat() for path in files]
+    except FileNotFoundError:
+        raise ValueError(t('缺少本地向量模型，请先运行 python scripts/download_embedding_model.py。',
+                           'Local embedding model missing. Run python scripts/download_embedding_model.py.')) from None
+    signature = tuple((item.st_size, item.st_mtime_ns) for item in stats)
     return local_encoder(str(root), signature)
 
 
@@ -68,6 +74,7 @@ def reset_question_results():
     reset_cloud_consent()
     st.session_state.pop('retrieval', None)
     st.session_state.pop('generated', None)
+    st.session_state['question_edited'] = True
 
 
 with st.sidebar:
@@ -111,7 +118,7 @@ with st.sidebar:
                  'Generating an answer sends the question and excerpts to the provider and uses your account quota.'))
     with st.expander(t('具体模型（可选）', 'Model (optional)')):
         model = st.text_input(t('模型 ID', 'Model ID'), key='model_id', on_change=reset_cloud_consent,
-                              placeholder=t('留空使用默认模型', 'Leave blank for default'))
+                              placeholder=DEFAULT_MODEL if provider == 'gemini' else t('留空使用默认模型', 'Leave blank for default'))
     api_key = None
     if provider == 'gemini':
         api_key = st.text_input('Gemini API Key', type='password', key='gemini_key', on_change=reset_cloud_consent)
@@ -138,8 +145,14 @@ st.markdown(f'<span class="source-label">{source_name}</span>', unsafe_allow_htm
 st.title(t('读懂课程，先看依据。', 'Start with the evidence'))
 st.write(t('先在本机查找原文，再选择是否生成解释。', 'Search locally, then decide whether to generate an explanation.'))
 default_question = t('二手数据有什么优点和限制？', 'What are the benefits and limitations of secondary data?')
+# Localize only the untouched example. Keep the wording tied to existing evidence.
 if 'question' not in st.session_state:
+    st.session_state['question_edited'] = False
     st.session_state['question'] = st.session_state.get('retrieval', {}).get('question', default_question)
+elif (not st.session_state.get('question_edited') and not st.session_state.get('retrieval') and
+      st.session_state['question'] == st.session_state.get('previous_default') != default_question):
+    st.session_state['question'] = default_question
+st.session_state['previous_default'] = default_question
 
 with st.container(border=True):
     question = st.text_area(t('你想弄懂什么？', 'What would you like to understand?'), max_chars=2000,
@@ -152,7 +165,7 @@ if search_clicked:
     try:
         with st.spinner(t('正在本地查找相关片段…', 'Searching locally…')):
             hits = service.retrieve(question, source, method, top_k)
-        st.session_state['retrieval'] = {'question': question, 'source': source, 'hits': hits}
+        st.session_state['retrieval'] = {'question': question, 'source': source, 'method': method, 'top_k': top_k, 'hits': hits}
     except (ValueError, OSError, KeyError, sqlite3.Error) as exc:
         st.session_state.pop('retrieval', None)
         st.error(t('检索没有完成：', 'Search failed. ') + str(exc))
@@ -222,7 +235,7 @@ with right:
                 if retrieval['source'] == 'course' and Path(hit['source_file']).name == hit['source_file']:
                     original = PROJECT / 'data/raw' / hit['source_file']
                     if original.is_file() and original.suffix.lower() == '.pdf':
-                        st.download_button(t('下载原始 PDF 核对', 'Download original PDF'), data=original.read_bytes(),
+                        st.download_button(t('下载原始 PDF 核对', 'Download original PDF'), data=original.read_bytes, on_click='ignore',
                             file_name=original.name, mime='application/pdf', key=f'pdf_{index}')
 st.divider()
 st.caption(t('本机个人学习版本。图片中的文字可能未被读取；核对回答时应同时查看原始资料。', 'Text inside images may be missing. Check the original document.'))

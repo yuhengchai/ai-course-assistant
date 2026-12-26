@@ -75,12 +75,12 @@ def main():
             backend = SearchIndex(args.index, args.pages)
         with backend as index:
             if args.command == 'ask':
-                from .rag import answer_question, gemini_generate, render_answer
+                from .rag import DEFAULT_MODEL, answer_question, gemini_generate, render_answer
                 if args.provider == 'codex':
                     from .codex_provider import codex_generate
                     generator = lambda payload: codex_generate(payload, model=args.model)
                 else:
-                    generator = lambda payload: gemini_generate(payload, model=args.model or 'gemini-3.8-flash')
+                    generator = lambda payload: gemini_generate(payload, model=args.model or DEFAULT_MODEL)
                 hits = index.search(args.question, args.top_k)
                 prompt = (project / 'prompts/rag_system.md').read_text(encoding='utf-8')
                 result = answer_question(args.question, hits, prompt,
@@ -88,7 +88,7 @@ def main():
                     dry_run=args.dry_run,
                     generate=generator)
                 result['selected_provider'] = args.provider
-                result['selected_model'] = args.model or ('gemini-3.8-flash' if args.provider == 'gemini' else 'codex_default')
+                result['selected_model'] = args.model or (DEFAULT_MODEL if args.provider == 'gemini' else 'codex_default')
                 folder = project / 'evaluation/results/rag'
                 folder.mkdir(parents=True, exist_ok=True)
                 output = folder / ('pending_request.json' if args.dry_run else 'latest_answer.json')

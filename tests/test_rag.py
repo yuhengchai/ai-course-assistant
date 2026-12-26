@@ -108,7 +108,7 @@ class RagTests(unittest.TestCase):
 
     def test_truncated_response_and_auth_error_do_not_become_answers(self):
         with patch('urllib.request.urlopen', return_value=io.BytesIO(json.dumps(self.envelope(finish='MAX_TOKENS')).encode())):
-            with self.assertRaisesRegex(ValueError, 'complete answer'):
+            with self.assertRaisesRegex(ValueError, 'token limit.*complete answer'):
                 gemini_generate({}, api_key='TEST_KEY_NOT_REAL')
         error = urllib.error.HTTPError('https://example.invalid', 429, 'TEST_KEY_NOT_REAL', {}, None)
         with patch('urllib.request.urlopen', side_effect=error) as send:
@@ -193,6 +193,14 @@ class RagTests(unittest.TestCase):
                 gemini_generate({}, api_key='TEST_KEY_NOT_REAL')
         self.assertIn('quota_window=minute', str(caught.exception))
         self.assertIn('quota_resource=tokens', str(caught.exception))
+
+    def test_malformed_response_is_rejected_without_retry(self):
+        for candidate in (None, {'finishReason': 'STOP', 'content': {'parts': [None]}}):
+            response = io.BytesIO(json.dumps({'candidates': [candidate]}).encode())
+            with patch('urllib.request.urlopen', return_value=response) as send:
+                with self.assertRaises(ValueError):
+                    gemini_generate({}, api_key='TEST_KEY_NOT_REAL')
+                send.assert_called_once()
 
 
 if __name__ == '__main__':

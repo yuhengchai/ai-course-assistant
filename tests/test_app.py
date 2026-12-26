@@ -95,6 +95,54 @@ class StudyAppTests(unittest.TestCase):
                 self.assertEqual(retrieve.call_args.args[0], '创业者有哪些特征？')
                 generate.assert_not_called()
 
+    def test_language_updates_only_unedited_question(self):
+        app = self.app()
+        app.radio(key='language').set_value('English').run()
+        self.assertIn('secondary data', app.text_area(key='question').value)
+        app.text_area(key='question').set_value('What is a survey?').run()
+        app.radio(key='language').set_value('中文').run()
+        self.assertEqual(app.text_area(key='question').value, 'What is a survey?')
+
+    def test_language_preserves_evidence_and_resets_consent(self):
+        with patch('course_assistant.app_service.StudyService.retrieve', return_value=self.hits):
+            app = self.app()
+            app.button(key='search_evidence').click().run()
+            app.checkbox(key='course_cloud_consent').check().run()
+            app.radio(key='language').set_value('English').run()
+            result = app.session_state['retrieval']
+            self.assertEqual(app.text_area(key='question').value, result['question'])
+            self.assertEqual((result['method'], result['top_k']), ('vector', 3))
+            self.assertFalse(app.checkbox(key='course_cloud_consent').value)
+
+    def test_pdf_read_is_deferred_until_download(self):
+        hits = [dict(self.hits[0], source_file='synthetic.pdf', pdf_page=n) for n in (1, 2)]
+        original = Path.is_file
+        app = self.app()
+        with patch('course_assistant.app_service.StudyService.retrieve', return_value=hits), \
+             patch.object(Path, 'is_file', lambda p: p.name == 'synthetic.pdf' or original(p)), \
+             patch.object(Path, 'read_bytes', return_value=b'synthetic') as read, \
+             patch('streamlit.download_button') as download:
+            app.button(key='search_evidence').click().run()
+            self.assertFalse(app.exception)
+            self.assertEqual(download.call_count, 2)
+            read.assert_not_called()
+            self.assertEqual(download.call_args.kwargs['data'](), b'synthetic')
+            read.assert_called_once()
+
+    def test_missing_local_model_gives_setup_instructions(self):
+        app = self.app()
+        original_stat = Path.stat
+
+        def missing_model(path, *args, **kwargs):
+            if path.name == 'model.onnx':
+                raise FileNotFoundError
+            return original_stat(path, *args, **kwargs)
+
+        with patch.object(Path, 'stat', missing_model):
+            app.button(key='search_evidence').click().run()
+        self.assertIn('download_embedding_model.py', app.error[0].value)
+        self.assertNotIn('retrieval', app.session_state)
+
 
 if __name__ == '__main__':
     unittest.main()
