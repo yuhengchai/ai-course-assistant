@@ -1,4 +1,4 @@
-"""Evaluate page retrieval against local draft labels without generating answers."""
+"""Evaluate page retrieval against local reference labels without generating answers."""
 from collections import Counter
 import csv
 import hashlib
@@ -48,6 +48,16 @@ def evaluate(index: RetrievalBackend, questions_path: Path, split='dev', top_k=5
     answerable = [row for row in results if row['recall_at_k'] is not None]
     no_answer = [row for row in results if row['question_type'] == 'unanswerable']
     recalls = [row['recall_at_k'] for row in answerable]
+    pending_annotations = sum(row['annotation_status'] != 'reviewed' for row in questions)
+    limitations = []
+    if pending_annotations:
+        limitations.append(f'{pending_annotations} question labels are not marked reviewed.')
+    limitations.extend([
+        'The 20-question dataset is small and does not establish general retrieval performance.',
+        'Page retrieval is not answer correctness.',
+        'Returned candidates do not establish answerability; no abstention classifier exists.',
+        'Keyword baseline does not translate Chinese questions; vector quality must be measured.',
+    ])
     return {
         'split': split, 'top_k': top_k, 'question_count': len(results),
         'answerable_count': len(answerable),
@@ -61,8 +71,6 @@ def evaluate(index: RetrievalBackend, questions_path: Path, split='dev', top_k=5
         'index_metadata': index.metadata,
         'metric_definition': 'Mean over answerable questions of distinct labeled pages found in the first k distinct result pages / all labeled pages. Unsupported-language questions count as zero.',
         'latency_scope': 'Single-run search only, including query tokenization; excludes loading index, extraction, and build. Not a production latency benchmark.',
-        'limitations': ['AI draft labels await human review.', 'Page retrieval is not answer correctness.',
-                       'Returned candidates do not establish answerability; no abstention classifier exists.',
-                       'Keyword baseline does not translate Chinese questions; vector quality must be measured.'],
+        'limitations': limitations,
         'results': results,
     }

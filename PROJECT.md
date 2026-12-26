@@ -6,12 +6,12 @@
 ## 当前状态
 - 课程：Techno-driven Entrepreneurship；英文资料，目标支持中文提问和解释、英文原文引用。跨语言效果尚待评估。
 - 首批资料：Chapter 1 Entrepreneurial Revolution（42 页）、Chapter 2a Environmental Assessment（46 页）、Chapter 2b Marketing Research（50 页），共 138 页。
-- 已完成：项目准备文档；本地资料接收、逐页文字提取与初步质量检查；20 道 AI 辅助标注问题草案（待人工复核）。
+- 已完成：项目准备文档；本地资料接收、逐页文字提取与初步质量检查；20 道检索评估题及相关页人工复核，Q007/Q011/Q015/Q016 采用修订要点。
 - 环境：基于可用的 Python 3.12.14 建立项目独立 .venv，已离线安装 pypdf 6.10.0，依赖检查通过。
 - 已完成逐页分段、FTS5/BM25 英文关键词检索、文件名与 PDF 页序号展示、开发集评估 CLI 和 8 项功能测试。
-- 首次开发集 Page Recall@5 为 0.7692（13 道可回答题，AI 标注待复核），5 道预留测试题现已在配置冻结后运行，结果见 EVALUATION_REPORT.md；详见 RETRIEVAL_BASELINE.md。
+- 首次开发集 Page Recall@5 为 0.7692（13 道可回答题）；人工复核后用相同相关页标签重算，结果不变。5 道预留测试题已运行，详见 EVALUATION_REPORT.md 和 RETRIEVAL_BASELINE.md。
 - 已加入本地 multilingual-e5-small ONNX 多语言向量检索，复用同一批 125 个片段；16 项功能测试通过。
-- 相同开发题上的向量 Page Recall@5 为 0.9615，12/13 道可回答题找全标注页；标注仍待人工复核，5 道预留测试题现已在配置冻结后运行，结果见 EVALUATION_REPORT.md。详见 VECTOR_RETRIEVAL.md。
+- 相同开发题上的向量 Page Recall@5 为 0.9615，12/13 道可回答题找全标注页；预留测试集向量 Recall 为 0.8333，低于关键词的 1.0000。题量小且指标不代表回答准确率，详见 EVALUATION_REPORT.md 和 VECTOR_RETRIEVAL.md。
 - 已实现 Gemini 生成接口、双语系统规则、结构化答案、引用编号与原文溯源检查，并准备独立原创示例及人工评估流程。
 - 当前 51 项自动测试通过，包含界面交互测试。支持 Gemini / Codex 生成入口；Codex 已真实完成原创示例 partial 与 insufficient 场景。见 MODEL_PROVIDERS.md。
 - 本地 Streamlit 工作台及进度页已完成；真实课程 UI 检索核对到 Chapter 2b PDF 第 12 页，零云端调用。页面和健康接口 HTTP 200，用户截图已确认主要流程显示。剩余事项见 PROJECT_STATUS.md。
@@ -19,10 +19,9 @@
 - 当前引用检查不验证结论是否被引文语义支持；资料无答案时检索仍可能返回不相关候选。
 
 ## GitHub 交付约定
-- 仓库首次创建必须为 private，用户检查后自行决定是否公开。
-- 未获用户后续明确指令，不切换 public。
-- 课程讲义、提取正文、索引和本地答案标注不上传，即使仓库为 private 也不自动包含。
-- 私人远端已创建：https://github.com/yuhengchai/ai-course-assistant 。代码按排除私人数据后的文件清单交付；不自动公开。
+- 仓库只包含应用代码、合成测试和项目说明。
+- 课程讲义、提取正文、索引、本地答案标注、个人记录、模型文件与密钥不上传。
+- 发布前核对 Git 跟踪文件及历史；公开仓库不代表课程资料可分发。
 
 ## 第一版范围
 - 单用户、本地运行，只覆盖一门课程。

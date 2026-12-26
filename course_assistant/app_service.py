@@ -36,7 +36,7 @@ class StudyService:
             with VectorIndex(vector, keyword, pages, encoder) as index:
                 return index.search(question, top_k)
 
-    def generate(self, question, hits, source, provider, model=None, allow_course_upload=False, api_key=None):
+    def generate(self, question, hits, source, provider, model=None, allow_course_upload=False, api_key=None, english=False):
         if provider == 'codex':
             from .codex_provider import codex_generate
             generator = lambda payload: codex_generate(payload, model=model)
@@ -45,6 +45,8 @@ class StudyService:
         else:
             raise ValueError('Unknown generation provider.')
         prompt = (self.project / 'prompts/rag_system.md').read_text(encoding='utf-8')
+        if english:
+            prompt += '\n请用英文写结论与限制，保留原文引文。\nWrite statements and limitations in English. Keep quotes verbatim.'
         result = answer_question(question, hits, prompt, source_kind=source,
             allow_course_upload=allow_course_upload, generate=generator)
         result['selected_provider'] = provider

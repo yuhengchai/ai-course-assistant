@@ -1,0 +1,145 @@
+1
+00:00:00,900 --> 00:00:02,320
+Hi, I'm Yu Heng.
+
+2
+00:00:02,450 --> 00:00:06,550
+This is my AI course assistant,
+built using RAG.
+
+3
+00:00:06,800 --> 00:00:10,600
+It helps students find information
+from their lecture notes
+
+4
+00:00:10,720 --> 00:00:13,450
+and provides answers with references,
+
+5
+00:00:13,570 --> 00:00:16,750
+so they can easily check the original source.
+
+6
+00:00:17,900 --> 00:00:20,850
+First, I will ask a question in Chinese
+
+7
+00:00:20,850 --> 00:00:24,600
+about the advantages and limitations of secondary data.
+
+8
+00:00:26,100 --> 00:00:29,000
+The system uses vector search
+
+9
+00:00:29,000 --> 00:00:31,000
+to retrieve relevant information
+
+10
+00:00:31,000 --> 00:00:32,850
+from English documents.
+
+11
+00:00:33,300 --> 00:00:35,300
+[Generation time shortened]
+
+12
+00:00:35,500 --> 00:00:38,100
+Then the AI generates an answer
+
+13
+00:00:38,100 --> 00:00:40,300
+based on the retrieved information.
+
+14
+00:00:40,500 --> 00:00:43,000
+Each claim includes a reference,
+
+15
+00:00:43,000 --> 00:00:46,400
+so users can check the original source.
+
+16
+00:00:47,150 --> 00:00:50,700
+Next, I will ask about primary research methods
+
+17
+00:00:50,700 --> 00:00:53,050
+and how much they cost.
+
+18
+00:00:55,250 --> 00:00:57,200
+[Generation time shortened]
+
+19
+00:00:57,750 --> 00:01:00,550
+The notes mention interviews and surveys,
+
+20
+00:01:00,650 --> 00:01:02,800
+but they don't provide the exact costs.
+
+21
+00:01:02,950 --> 00:01:05,400
+The assistant explains what's missing
+
+22
+00:01:05,400 --> 00:01:07,400
+instead of guessing.
+
+23
+00:01:08,800 --> 00:01:10,550
+Finally, I will ask a question
+
+24
+00:01:10,550 --> 00:01:12,450
+that the notes cannot answer.
+
+25
+00:01:14,400 --> 00:01:16,400
+[Generation time shortened]
+
+26
+00:01:17,450 --> 00:01:19,950
+The notes do not contain the exam date.
+
+27
+00:01:20,100 --> 00:01:22,100
+Instead of making up an answer,
+
+28
+00:01:22,350 --> 00:01:24,300
+the assistant clearly states
+
+29
+00:01:24,350 --> 00:01:27,000
+that there is insufficient evidence.
+
+30
+00:01:28,000 --> 00:01:31,100
+I also evaluated retrieval performance
+
+31
+00:01:31,100 --> 00:01:33,950
+using 20 manually reviewed questions.
+
+32
+00:01:34,250 --> 00:01:37,000
+I compared keyword search and vector search.
+
+33
+00:01:37,200 --> 00:01:39,800
+I also reviewed the generated answers
+
+34
+00:01:39,950 --> 00:01:43,600
+and found that even when a citation is valid,
+
+35
+00:01:43,600 --> 00:01:46,600
+it does not always support the entire claim.
+
+36
+00:01:47,000 --> 00:01:50,700
+This is why human verification is still important.
