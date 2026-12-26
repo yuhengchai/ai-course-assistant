@@ -2,7 +2,7 @@
 
 Ask a question in Chinese or English, find the relevant passages in English lecture notes, and check each generated claim against the original text. The Streamlit app runs locally. You can search without a generation account.
 
-**[Watch the demo · 1 min 51 s](docs/demo/AI_Course_Assistant_Demo_EN.mp4?raw=true)** · [English captions](docs/demo/AI_Course_Assistant_Demo_EN.srt) · [中文使用指南](README.zh-CN.md)
+**[Watch the demo · 1 min 51 s](docs/demo/AI_Course_Assistant_Demo_EN.mp4?raw=true)** · [English captions](docs/demo/AI_Course_Assistant_Demo_EN.srt) · [中文使用指南](README.zh-CN.md) · [Documentation](docs/README.md)
 
 ## What happens when the notes only answer half the question?
 
@@ -19,7 +19,7 @@ The recording uses three original paragraphs. The evaluation at the end uses a s
 
 ## Run the demo on Windows
 
-Use Python 3.12 with SQLite FTS5. From the repository root in PowerShell, run the following commands. The setup downloads about 488 MB of model files, verifies their checksums, and builds two local indexes for the three sample paragraphs.
+Use Python 3.12 with SQLite FTS5. **Install only [requirements-ui.txt](requirements-ui.txt) for the full app.** It includes the vector and base dependencies. From the repository root in PowerShell, run the following commands. The setup downloads about 488 MB of model files, verifies their checksums, and builds two local indexes for the three sample paragraphs.
 
 ```powershell
 python -m venv .venv
@@ -32,9 +32,15 @@ python -m venv .venv
 1. Open [the local app](http://127.0.0.1:8501) and select **English** and **Original demo notes**.
 2. Choose **Vector (Chinese & English)** and set **Passages to retrieve** to **1** to match the recording.
 3. Enter `二手数据有什么优点和限制？` and select **Find evidence**. Look for `handbook.txt`, paragraph 1.
-4. Optionally select **Generate from evidence**. This sends the question and retrieved passages to the selected cloud provider. Use a signed-in Codex CLI or a Gemini API key. [Provider setup and usage](MODEL_PROVIDERS.md) explains the two options. Provider quotas or charges may apply.
+4. Optionally select **Generate from evidence**. This sends the question and retrieved passages to the selected cloud provider. Use a signed-in Codex CLI or a Gemini API key. [Provider setup and usage](docs/MODEL_PROVIDERS.md) explains the two options. Provider quotas or charges may apply.
 
 Press **Ctrl+C** to stop the app. To restart, run only the last command. If the port is busy, use `.\scripts\Start-StudyApp.ps1 -Port 8502` and open port 8502 instead.
+
+If PowerShell blocks the launcher, run Streamlit directly from the same virtual environment. The server stays on this computer.
+
+~~~powershell
+.\.venv\Scripts\python.exe -m streamlit run app.py --server.address 127.0.0.1 --server.port 8501 --server.headless true --browser.gatherUsageStats false
+~~~
 
 ## How it works
 
@@ -56,9 +62,9 @@ Course PDFs require explicit consent before sending passages for generation. The
 | Development · 13 answerable questions | 76.92% | 96.15% |
 | Held-out test · 3 answerable questions | 100% | 83.33% |
 
-All three answerable test questions were in English. On one question, vector search found one of two required pages and keyword search found both. This small sample cannot establish which method performs better in general. [Retrieval report](EVALUATION_REPORT.md)
+All three answerable test questions were in English. On one question, vector search found one of two required pages and keyword search found both. This small sample cannot establish which method performs better in general. [Retrieval report](docs/EVALUATION_REPORT.md)
 
-**Answer quality.** I manually reviewed six course responses containing ten claims. All ten had traceable quotes. I judged nine claims correct and five fully supported by their quotes. Two responses covered the entire question. Three of the four responses that needed a caveat handled the gap appropriately. The questions included repeats, so these counts cannot estimate overall accuracy. [Review criteria](QUALITY_REVIEW.md)
+**Answer quality.** I manually reviewed six course responses containing ten claims. All ten had traceable quotes. I judged nine claims correct and five fully supported by their quotes. Two responses covered the entire question. Three of the four responses that needed a caveat handled the gap appropriately. The questions included repeats, so these counts cannot estimate overall accuracy. [Review criteria](docs/QUALITY_REVIEW.md)
 
 **A failure that changed the prompt.** One answer used a quote about competitive analysis to explain the broader purpose of environmental scanning. The quote matched the source, but its scope was too narrow. After I revised the instructions and reran the same question with the same evidence, the assistant gave a partial answer and explained the gap. That retest covers one known failure.
 

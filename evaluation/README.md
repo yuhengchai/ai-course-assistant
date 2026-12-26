@@ -13,8 +13,8 @@ questions.csv 是空模板。拿到真实课程资料后填写，不预填看似
 - split：dev 或 test。建议首批 20 题分成 15 题开发、5 题预留测试，尽量让两组均覆盖三类问题。
 - 本地题库额外包含 relevant_pages（JSON 数组，每项明确文件名与页序号）和 annotation_status（当前均为 reviewed）。人工核对针对这 20 道题；程序验证页码存在不能证明模型回答正确。
 
-当前以页级标注评估。Page Recall@5 定义与审核后结果见 EVALUATION_REPORT.md：每题前 5 个不同结果页命中的标注页数除以全部标注页数，再对可回答题取平均。纯中文不支持题记零，无答案题单列不计 Recall。页命中不等于答案正确；20 题小样本不能支撑广泛质量结论。
+当前以页级标注评估。Page Recall@5 定义与审核后结果见 [EVALUATION_REPORT.md](../docs/EVALUATION_REPORT.md)：每题前 5 个不同结果页命中的标注页数除以全部标注页数，再对可回答题取平均。纯中文不支持题记零，无答案题单列不计 Recall。页命中不等于答案正确；20 题小样本不能支撑广泛质量结论。
 
-运行 `python -m course_assistant evaluate --split dev` 生成本地 results/dev.json，其中保留失败案例、哈希、检索参数和逐题耗时。results/ 已排除 Git。默认只运行 dev；现已冻结方案并完成首次 test 比较，本地记录在 results/frozen_test_v1/，完整说明见 ../EVALUATION_REPORT.md；后续不能将这些题再称为未见过的新测试。
+运行 `python -m course_assistant evaluate --split dev` 生成本地 results/dev.json，其中保留失败案例、哈希、检索参数和逐题耗时。results/ 已排除 Git。默认只运行 dev；现已冻结方案并完成首次 test 比较，本地记录在 results/frozen_test_v1/，完整说明见 [EVALUATION_REPORT.md](../docs/EVALUATION_REPORT.md)；后续不能将这些题再称为未见过的新测试。
 
 如果答案包含不适合公开的课程原文，可复制模板为 questions.local.csv 并在本地标注，不提交该文件。公开数据集需要另行核对分发权限。

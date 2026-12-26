@@ -1,6 +1,6 @@
 # RAG 生成模块与验证状态
 
-补充：现在另支持本机 Codex CLI，并已真实完成 partial、insufficient 原创示例验证。当前共 40 项自动测试通过。以下保留 Gemini 实现和排错记录；供应商选择及最新验证见 MODEL_PROVIDERS.md。
+补充：现在另支持本机 Codex CLI，并已真实完成 partial、insufficient 原创示例验证。当时的 40 项自动测试通过。以下保留 Gemini 实现和排错记录；供应商选择及最新验证见 [MODEL_PROVIDERS.md](MODEL_PROVIDERS.md)。
 
 日期：2026-10-16。已实现 Gemini REST 接口、结构化答案、引用来源检查、自写示例语料及人工评估流程。初次 HTTP 400 后，用户已在本地成功完成一次真实 Gemini 调用，本地 latest_answer.json 与截图确认结果为 answered，问题为“二手数据有什么优点和限制？”，引用出自原创 handbook.txt 示例段落 1。本助手未接收密钥。单次成功不能作为系统性生成准确率或拒答表现结论。
 
@@ -35,7 +35,7 @@
 - dry-run 生成确切请求预览，不调用网络。
 - 3 个手写回答样本的格式与引用检查通过，清楚标记 offline_authored_fixtures_not_gemini_outputs；不是模型生成或拒答表现。
 - HTTP 层使用模拟响应测试，覆盖请求头、JSON schema、完成状态、截断及额度错误。没有把 mock 测试当成线上验证。
-- 此后已完成预留 5 道真实课程题的本地检索评估；不是生成评估，见 EVALUATION_REPORT.md。
+- 此后已完成预留 5 道真实课程题的本地检索评估；不是生成评估，见 [EVALUATION_REPORT.md](EVALUATION_REPORT.md)。
 
 ## 本机预览与离线检查
 在项目根目录的 PowerShell 运行：

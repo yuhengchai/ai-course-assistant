@@ -12,7 +12,7 @@
 
 两次结构与引文检查均通过，并已检查上述输出。它们是小样例验证，不代表系统总体准确率，也没有替代正式人工标注和评估。此前 Gemini 对二手数据优点/限制的一次生成成功仍作为独立记录事实；各供应商未完成同一完整问题集的对比，不能据此宣称某个模型更好。
 
-本地结果：evaluation/results/rag/codex_partial_answer.json 与 demo_live_evaluation_codex.json，已排除 Git。此后已完成 5 道课程预留题的本地检索评估，未为此调用生成模型；见 EVALUATION_REPORT.md。
+本地结果：evaluation/results/rag/codex_partial_answer.json 与 demo_live_evaluation_codex.json，已排除 Git。此后已完成 5 道课程预留题的本地检索评估，未为此调用生成模型；见 [EVALUATION_REPORT.md](EVALUATION_REPORT.md)。
 
 ## 使用方法
 在项目根目录 PowerShell：

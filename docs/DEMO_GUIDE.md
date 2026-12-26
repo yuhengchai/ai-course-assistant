@@ -1,6 +1,6 @@
 # 项目演示与面试说明
 
-[演示视频](docs/demo/AI_Course_Assistant_Demo_EN.mp4?raw=true) · [英文字幕](docs/demo/AI_Course_Assistant_Demo_EN.srt)
+[演示视频](demo/AI_Course_Assistant_Demo_EN.mp4?raw=true) · [英文字幕](demo/AI_Course_Assistant_Demo_EN.srt)
 
 ## 当前可展示的项目
 
@@ -59,7 +59,7 @@ PDF → pypdf 逐页文本 → 保留文件和页序号的分段 → SQLite FTS5
 ## 目前可用的证据与限制
 
 - 双语界面改版前重跑的 51 项自动测试全部通过。测试覆盖检索、接口约束、界面交互与核对导出。真实云端生成结果需在演示时另行核对。
-- 20 道检索题及相关页已人工复核。开发集向量 Page Recall@5 为 0.9615，关键词为 0.7692；5 道预留 test 题中 3 道可回答，关键词 Recall@5=1.0000、向量=0.8333。样本很小且 test 结果相反，不能宣称向量普遍更优或把检索指标说成回答准确率。详见 EVALUATION_REPORT.md。
+- 20 道检索题及相关页已人工复核。开发集向量 Page Recall@5 为 0.9615，关键词为 0.7692；5 道预留 test 题中 3 道可回答，关键词 Recall@5=1.0000、向量=0.8333。样本很小且 test 结果相反，不能宣称向量普遍更优或把检索指标说成回答准确率。详见 [EVALUATION_REPORT.md](EVALUATION_REPORT.md)。
 - 已有真实课程 answered、partial、insufficient 三类运行记录。6 条探索记录的正确性为 9/10、引用支持度 5/10、覆盖度 2/6；题目有重复，不能证明模型不会产生幻觉，也不是模型优劣比较。
 - PDF 图片与部分表格未做 OCR，可能漏掉图片文字。引用存在不保证结论语义正确；现有 6 条回答做过人工评分，但不能保证后续回答都正确。
 - 个人电脑上的 Codex 登录入口用于个人演示，不能据此宣称可直接部署成多用户服务。

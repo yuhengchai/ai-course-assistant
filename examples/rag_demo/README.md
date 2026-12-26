@@ -13,4 +13,4 @@ handbook.txt 为本项目自写的虚构教学样例，不来自课程讲义。�
 
 ## 概念范围回归案例
 
-scope_case.json 是另外一份原创合成资料，用于检查“局部方法作用被移接到更宽概念”的问题，不属于 handbook 检索索引或原 D001-D003 三例评估。expected_status 和 review_criteria 是预期与人工检查标准，不是自动证明生成质量的测试。修订后已单次实际观察到 partial，详情见 QUALITY_REVIEW.md。
+scope_case.json 是另外一份原创合成资料，用于检查“局部方法作用被移接到更宽概念”的问题，不属于 handbook 检索索引或原 D001-D003 三例评估。expected_status 和 review_criteria 是预期与人工检查标准，不是自动证明生成质量的测试。修订后已单次实际观察到 partial，详情见 [QUALITY_REVIEW.md](../../docs/QUALITY_REVIEW.md)。

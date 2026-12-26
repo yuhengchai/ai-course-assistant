@@ -1,16 +1,16 @@
 # AI 课程学习助手
 
-[English](README.md) · [观看英文演示（1 分 51 秒）](docs/demo/AI_Course_Assistant_Demo_EN.mp4?raw=true) · [新环境安装](#demo-setup)
+[English](README.md) · [观看英文演示（1 分 51 秒）](docs/demo/AI_Course_Assistant_Demo_EN.mp4?raw=true) · [新环境安装](#demo-setup) · [项目文档](docs/README.md)
 
 本项目在本机运行，不提供公开托管服务。课程 PDF、提取文本、索引、模型和本地评估题库不会随代码仓库分发。
 
-## Bilingual demo
+## 双语演示
 
-Select **English** in the sidebar. Choose **Original demo notes** and **Vector (Chinese & English)**. Ask a question in either language, then select **Find evidence**. Search runs locally. **Generate from evidence** sends the question and passages to the selected provider. New explanations follow the interface language and keep the original quotes. Switching languages preserves existing answers.
+在侧栏选择“原创样例（功能测试）”和“向量检索（支持中文）”，将片段数设为 1。输入“二手数据有什么优点和限制？”并点击“查找原文”，应看到 handbook.txt 第 1 段。切换界面语言后，新生成的解释会使用所选语言，已有回答保留原文。
 
-Open **Project overview** for the retrieval comparison, manual review results and failure analysis. The figures summarize the course evaluation documented in [EVALUATION_REPORT.md](EVALUATION_REPORT.md). See the [recording guide](DEMO_GUIDE.md) for English narration.
+在“项目进度”页查看两种检索方式的对比、人工复核结果与失败案例。详见[评估报告](docs/EVALUATION_REPORT.md)和[演示稿](docs/DEMO_GUIDE.md)。
 
-## 启动本地界面（当前电脑已准备好）
+## 启动已安装的工作台
 
 在本项目目录的 PowerShell 运行：
 
@@ -24,11 +24,13 @@ Open **Project overview** for the retrieval comparison, manual review results an
 
 课程模式默认不发送片段。每次重新提交问题或切换资料，课程上云勾选会清除；确认可发送后再勾选并点击生成。Codex 使用本机 ChatGPT 登录，Gemini Key 在侧栏隐藏输入，不写入记录。无效引用或 API 错误不会显示成新答案。
 
-用途：本机个人学习演示，不发布网站。按 Ctrl+C 停止服务；端口占用可用 `-Port 8502`。缺少 Streamlit 时安装 requirements-ui.txt。当前 51 项测试、真实课程 UI 检索及页面 HTTP 检查通过；未完成浏览器视觉检查。完整进度见 PROJECT_STATUS.md。
+用途：本机个人学习演示，不发布网站。按 Ctrl+C 停止服务；端口占用可用 `-Port 8502`。缺少 Streamlit 时安装 requirements-ui.txt。当前 51 项测试、真实课程 UI 检索及页面 HTTP 检查通过；未完成浏览器视觉检查。完整进度见 [PROJECT_STATUS.md](docs/PROJECT_STATUS.md)。
 
 <a id='demo-setup'></a>
 
 ## 重建可运行样例（Windows）
+
+在项目根目录使用 Python 3.12。完整界面只需安装 [requirements-ui.txt](requirements-ui.txt)，它会同时安装向量检索和基础依赖。
 
 ```powershell
 python -m venv .venv
@@ -38,11 +40,17 @@ python -m venv .venv
 .\scripts\Start-StudyApp.ps1
 ```
 
+如果 PowerShell 阻止运行启动脚本，完成前四条命令后可直接运行下面的命令。服务只监听本机地址。
+
+~~~powershell
+.\.venv\Scripts\python.exe -m streamlit run app.py --server.address 127.0.0.1 --server.port 8501 --server.headless true --browser.gatherUsageStats false
+~~~
+
 用途：安装依赖、下载约 488 MB 固定模型、构建 3 段原创样例索引并启动工作台。新克隆不带课程讲义，请在侧栏选择“原创样例（功能测试）”。生成需要本机 ChatGPT 登录的 Codex 或自己的 Gemini Key；本地检索不需要生成服务凭据。
 
 课程：Techno-driven Entrepreneurship。已完成英文关键词检索及中英文向量检索，以及 Gemini RAG 接口和引用溯源检查。用户本地已成功完成一次原创示例的真实 Gemini 调用；另有 6 条课程回答已完成人工复核，样本量有限。纯检索继续本地运行，无 API 调用费用。
 
-项目范围见 PROJECT.md，协作规则见 AGENTS.md，数据限制见 DATA_PREPARATION.md，关键词基线见 RETRIEVAL_BASELINE.md，多语言模型、指标比较和限制见 VECTOR_RETRIEVAL.md。
+项目范围见 [PROJECT.md](docs/PROJECT.md)，协作规则见 [AGENTS.md](AGENTS.md)，数据限制见 [DATA_PREPARATION.md](docs/DATA_PREPARATION.md)，关键词基线见 [RETRIEVAL_BASELINE.md](docs/RETRIEVAL_BASELINE.md)，多语言模型、指标比较和限制见 [VECTOR_RETRIEVAL.md](docs/VECTOR_RETRIEVAL.md)。
 
 ## 已可继续：使用本机 Codex 登录
 Gemini 额度不足时，可显式选择本机 Codex CLI。本机已确认 ChatGPT 登录，并完成“部分可答”和“资料不足”两次原创示例真实验证。
@@ -53,7 +61,7 @@ Gemini 额度不足时，可显式选择本机 Codex CLI。本机已确认 ChatG
 
 正常结果为 partial，列出访谈/问卷并说明未提供具体成本。不再要求 Gemini API Key；仍使用 Codex 相应账户额度，模型在云端运行。课程讲义继续不发送。默认不指定具体模型时使用 Codex CLI 默认模型，不保证与当前聊天的精确模型一致。
 
-`-Provider gemini` 可切回 Gemini；`-Model <模型ID>` 可显式选择该入口中账户已获准的模型。不会自动切换或开启 API 计费。安装/登录限制、认证保护和结果记录见 MODEL_PROVIDERS.md。
+`-Provider gemini` 可切回 Gemini；`-Model <模型ID>` 可显式选择该入口中账户已获准的模型。不会自动切换或开启 API 计费。安装/登录限制、认证保护和结果记录见 [MODEL_PROVIDERS.md](docs/MODEL_PROVIDERS.md)。
 
 若以前提示 Codex CLI 不在 PATH，项目现在会自动查找 Windows 用户目录下桌面应用附带的 CLI，无需另外安装或修改系统 PATH。调用前仍检查 ChatGPT 登录，拒绝缓存的 API-key 登录；套餐包含额度内按现有 Codex 权益使用，账户额度与额外 credits 的具体扣减由账户设置决定。
 
@@ -64,7 +72,7 @@ Gemini 额度不足时，可显式选择本机 Codex CLI。本机已确认 ChatG
 .\.venv\Scripts\python.exe -m course_assistant ask "二手数据有什么优点和限制？" --dry-run
 ```
 
-正常输出明确标注 Dry run only / no API call，并在本地记录将发送的问题、片段与结构化输出规则。若提示示例索引缺失，先运行 `python -m course_assistant prepare-demo`（用本项目虚拟环境）。真实调用需要用户自己创建 API Key；隐藏输入脚本、数据边界和评估方法见 RAG_GENERATION.md。不要将密钥发进聊天。
+正常输出明确标注 Dry run only / no API call，并在本地记录将发送的问题、片段与结构化输出规则。若提示示例索引缺失，先运行 `python -m course_assistant prepare-demo`（用本项目虚拟环境）。真实调用需要用户自己创建 API Key；隐藏输入脚本、数据边界和评估方法见 [RAG_GENERATION.md](docs/RAG_GENERATION.md)。不要将密钥发进聊天。
 
 回答格式包括逐条结论、引用编号、连续英文原文与出处。程序检查引用存在，不自动证明结论正确；人工评估位保持空白。课程模式真实发送还需要显式 --allow-course-upload，未确认许可与数据处理政策前不使用。
 
@@ -115,7 +123,7 @@ Gemini 额度不足时，可显式选择本机 Codex CLI。本机已确认 ChatG
 
 第二条评估向量检索，保存本地 dev_vector.json，首次 Page Recall@5 为 0.9615；第三条核对两份报告的输入版本并输出对比，发现条件不一致会报错。向量检索两道无答案题也均返回候选，不能当作可靠拒答。
 
-最后一条运行 51 项使用合成文本、模拟 HTTP、子进程和 Streamlit AppTest 的自动测试，正常结果为 OK；未安装可选向量或界面依赖时，相应测试会跳过。测试不依赖讲义、模型文件、CLI 登录或 API Key。5 道预留 test 题已在配置冻结后运行，不依据结果调参；结果见 EVALUATION_REPORT.md。模拟测试不代表所有真实供应商场景已验证。
+最后一条运行 51 项使用合成文本、模拟 HTTP、子进程和 Streamlit AppTest 的自动测试，正常结果为 OK；未安装可选向量或界面依赖时，相应测试会跳过。测试不依赖讲义、模型文件、CLI 登录或 API Key。5 道预留 test 题已在配置冻结后运行，不依据结果调参；结果见 [EVALUATION_REPORT.md](docs/EVALUATION_REPORT.md)。模拟测试不代表所有真实供应商场景已验证。
 
 ## 在另一台 Windows 电脑重新建立环境
 需要 Python 3.12 或更新版本及内置 FTS5；本机已验证 Python 3.12.14。无需激活虚拟环境或修改 PowerShell 执行策略。
@@ -161,11 +169,11 @@ evaluation/results/       # 逐题评估结果，仅本地
 
 ## 真实课程回答复核
 
-运行 `.\.venv\Scripts\python.exe scripts\prepare_course_review.py` 可在本地整理已有记录并生成新的空白评分表。此操作不调用云端模型，也不覆盖已有评分。6 条探索记录中，10 条结论的引文均能在原文中找到，人工判定 9 条结论正确、5 条得到引文完整支持。2 条回答覆盖全部问题要求，4 条需要说明证据限制的回答中有 3 条处理恰当。样本含重复问题，不能推算总体准确率。详见 [评分方法](QUALITY_REVIEW.md)。
+运行 `.\.venv\Scripts\python.exe scripts\prepare_course_review.py` 可在本地整理已有记录并生成新的空白评分表。此操作不调用云端模型，也不覆盖已有评分。6 条探索记录中，10 条结论的引文均能在原文中找到，人工判定 9 条结论正确、5 条得到引文完整支持。2 条回答覆盖全部问题要求，4 条需要说明证据限制的回答中有 3 条处理恰当。样本含重复问题，不能推算总体准确率。详见 [评分方法](docs/QUALITY_REVIEW.md)。
 
-演示步骤、架构解释和中英文简历草案见 DEMO_GUIDE.md；内容按当前实测范围编写，不包含未验证的回答准确率。
+演示步骤、架构解释和中英文简历草案见 [DEMO_GUIDE.md](docs/DEMO_GUIDE.md)；内容按当前实测范围编写，不包含未验证的回答准确率。
 
-第一版检索评估已冻结运行：见 EVALUATION_REPORT.md。报告同时列出向量检索在测试综合题上的漏检，不只展示开发集提升。
+第一版检索评估已冻结运行：见 [EVALUATION_REPORT.md](docs/EVALUATION_REPORT.md)。报告同时列出向量检索在测试综合题上的漏检，不只展示开发集提升。
 
 ## 许可与版权
 
